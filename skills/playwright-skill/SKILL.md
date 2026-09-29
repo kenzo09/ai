@@ -83,6 +83,47 @@ const TARGET_URL = 'http://localhost:3001' // <-- Auto-detectada ou do usuário
 cd $SKILL_DIR && node run.js /tmp/playwright-test-page.js
 ```
 
+## Sessão autenticada: um login por trabalho
+
+Quando o app exige login humano (SSO, MFA), o usuário loga **uma vez por trabalho**: toda a bateria de testes e
+capturas daquele pedido roda nessa mesma sessão, incluindo as reexecuções para ajustar um seletor. Pedir login de
+novo no meio da bateria é falha da skill. Um pedido novo, de outro assunto, pode pedir login novo.
+
+- **Salve a sessão no instante em que o login termina, não no fim do script.** Detecte "logado" pela URL (qualquer
+  página do app fora de `/login`, `/auth` e do domínio do IdP), não por um elemento de uma tela específica: o
+  redirect pós-login pode cair em outra rota. Um script que quebra antes de salvar joga o login fora.
+- **Use `context.storageState()`, não perfil persistente.** Cookie de sessão (sem `expires`) some quando um
+  `launchPersistentContext` fecha; o `storageState` guarda esses cookies e os do IdP, que refazem o login sozinhos
+  quando a sessão do app expira.
+- **Guarde o arquivo fora do repo e fora do scratchpad da sessão:** `~/.claude/playwright-auth/<app>-<ambiente>.json`.
+  Salve de novo ao fim de cada execução para levar tokens renovados adiante.
+- **Todo script da bateria carrega o estado** e, se cair na tela de login, para com erro claro
+  (`session expired`) em vez de esperar em silêncio.
+- **Nunca digite credenciais que o usuário colou no chat.** Ele loga à mão na janela `headless: false`; só isso.
+
+```javascript
+const fs = require('fs'), os = require('os'), path = require('path')
+const STATE = path.join(os.homedir(), '.claude/playwright-auth/meu-app-local.json')
+const BASE = 'http://localhost:3000'
+
+;(async () => {
+  const hasState = fs.existsSync(STATE)
+  const browser = await chromium.launch({ headless: hasState }) // janela só quando precisa de login
+  const context = await browser.newContext(hasState ? { storageState: STATE } : {})
+  const page = await context.newPage()
+  await page.goto(BASE + '/rota-protegida')
+  // Espera o usuário logar (primeira vez) ou confirma que o estado salvo ainda vale.
+  await page.waitForURL(u => u.origin === BASE && !/^\/(login|auth)/.test(u.pathname), { timeout: 900000 })
+  fs.mkdirSync(path.dirname(STATE), { recursive: true })
+  await context.storageState({ path: STATE }) // salva JÁ, antes de qualquer passo que possa quebrar
+
+  // ... bateria de testes ...
+
+  await context.storageState({ path: STATE })
+  await browser.close()
+})()
+```
+
 ## Padrões comuns
 
 ### Testar uma página (múltiplos viewports)
