@@ -70,6 +70,15 @@ Não commite. Não despache subagents. Devolva: o que mudou e o que ficou penden
 - **Nada de contexto herdado.** O subagent recebe o brief construído, nunca o histórico da sessão.
 - **Redistribua enquanto o lote roda.** Terminou antes e existe tarefa do próximo lote já destravada, despache — ocioso não espera o lote inteiro fechar.
 
+### Worktrees temporárias
+
+Quando o lote for paralelo e mexer em arquivos, cada subagent trabalha numa **worktree temporária própria** (`git worktree add .claude/worktrees/<tarefa> -b tmp/<tarefa>` a partir da branch atual), nunca direto na árvore principal.
+
+- O brief informa o caminho da worktree; o agente só edita lá dentro.
+- Ao terminar a tarefa, o líder **mergeia a branch temporária na branch de trabalho** (uma tarefa por vez, commit por tarefa quando o usuário autorizou), resolve conflito textual e roda build e testes sobre o resultado.
+- Só depois do merge commitado o líder **limpa**: `git worktree remove <caminho>` e `git branch -d tmp/<tarefa>`. Nunca remova antes do merge, e nunca deixe worktree órfã ao fim da execução (`git worktree list` deve voltar ao estado inicial).
+- Não use junction/symlink de `node_modules` entre worktrees: remover a worktree apaga o alvo real.
+
 ### Review
 
 O review acontece na **convergência do lote**, não por tarefa: um reviewer sobre o diff junto do lote. É a troca consciente que compra o paralelismo.
