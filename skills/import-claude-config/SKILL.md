@@ -1,6 +1,7 @@
 ---
 name: import-claude-config
 description: Use when the user gives a public GitHub repo URL and wants its .claude/ config (skills, agents, hooks, rules, CLAUDE.md) installed or merged into the current project
+disable-model-invocation: true
 ---
 
 # Importando Config do Claude a Partir do GitHub

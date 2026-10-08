@@ -1,6 +1,7 @@
 ---
 name: visual-briefing
 description: Use when someone asks to explain, present or brief a module, feature, branch, WIP, pull/merge request, service or whole system to others, in any language, framework or architecture, and the answer should be a visual page rather than chat text. Also use when asked for an explainer, overview, onboarding page, architecture walkthrough or "o que mudou" summary aimed at technical and business readers. Triggers on "gerar um artefato para explicar", "explicar o módulo", "explicar o que foi feito na branch", "briefing das mudanças", "visão de arquitetura", "apresentar para o time", "explainer".
+disable-model-invocation: true
 ---
 
 # Visual Briefing

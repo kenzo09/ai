@@ -1,6 +1,7 @@
 ---
 name: test-evidence
 description: Use when about to claim a delivery is done, finished, working or ready (an endpoint, page, flow, fix or feature someone else will check), and visual proof of it running has not been captured yet. Also use when choosing how to capture (playwright-skill, Swagger, Postman, DevTools, curl in a terminal), when redacting secrets or personal data before a screenshot, when delegating capture to a subagent, or when verifying that .evidence/ covers every promised path. Triggers on "evidência", "evidência visual", "print", "screenshot", "prova que funciona", "capturar a tela", "terminei", "está pronto".
+disable-model-invocation: true
 ---
 
 # Evidência de Teste
