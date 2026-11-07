@@ -17,7 +17,7 @@ CLAUDE.md  # diretrizes gerais de comportamento do agente
 Duas formas de trazer isso pra um projeto:
 
 1. **Manual**: copie `agents/`, `rules/`, `skills/` e `CLAUDE.md` para dentro do `.claude/` do projeto alvo.
-2. **Via skill**: de dentro do projeto alvo, use a skill `import-claude-config` (deste próprio repo) apontando para `kenzo09/ai`. Como o layout aqui não segue o padrão `.claude/` (as pastas ficam na raiz), rode com `subpath` igual a `.`; veja a seção "Layouts fora do padrão" do `SKILL.md` da própria skill.
+2. **Via skill**: de dentro do projeto alvo, use a skill `import-claude-config` (deste próprio repo) apontando para `kenzo09/ai`. Como o layout aqui não segue o padrão `.claude/` (as pastas ficam na raiz), rode com `subpath` igual a `.`; veja a seção "Layouts fora do padrão" do `SKILL.md` da própria skill. A skill também funciona **sem estar instalada**: aponte pra URL dela (`https://raw.githubusercontent.com/kenzo09/ai/main/skills/import-claude-config/SKILL.md`) ou pra este repo num PC limpo e ela se baixa sozinha (seção "Modo remoto"), baixa o repo num diretório que você informa e instala — link por skill em `~/.claude/` ou cópia no `.claude/skills/` do projeto.
 
 ## Agents
 
@@ -39,7 +39,7 @@ Os dois são complementares e nenhum faz o papel do outro: o planner escreve a l
 | Skill | Quando usar |
 |---|---|
 | `handoff` | Compactar a conversa atual num documento de handoff pra outro agente continuar |
-| `import-claude-config` | Puxar o `.claude/` de um repo público do GitHub (skills, agents, rules, CLAUDE.md) pro projeto atual |
+| `import-claude-config` | Setup remoto de config: puxa skills/agents/rules/CLAUDE.md de um repo público do GitHub baixando-o num diretório que você informa, e instala no projeto atual (cópia em `.claude/`) ou global (link por skill em `~/.claude/`). Funciona mesmo sem estar instalada (bootstrap remoto) |
 | `live-docs` | Skill central de documentação: cria e mantém só a doc que se paga (arquitetura, PRD, ADR), verificada contra o código. Guidelines por tipo em `references/`. Aceita argumento pra focar num tipo: `/live-docs architecture` |
 | `parallel-batches` | Executar um plano já aprovado com o máximo de subagents ao mesmo tempo: mapa de dependências, lotes paralelos, briefs de escopo fechado e convergência por lote. Entra depois do `superpowers:writing-plans` e substitui o loop serial do `subagent-driven-development` |
 | `playwright-skill` | Automação de browser com Playwright: detecta o dev server, escreve o script e roda (screenshot, formulário, login, responsividade, links) |
