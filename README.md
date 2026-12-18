@@ -1,11 +1,10 @@
 # ai-toolkit
 
-Toolkit pessoal de configuração para o Claude Code. Agents, skills e regras que uso na maioria dos meus projetos, pra manter o mesmo comportamento consistente em qualquer repo onde eu instalar.
+Toolkit pessoal de configuração para o Claude Code. Skills e regras que uso na maioria dos meus projetos, pra manter o mesmo comportamento consistente em qualquer repo onde eu instalar.
 
 ## Estrutura
 
 ```
-agents/    # personas dedicadas para tarefas específicas (review e execução de simplificação)
 rules/     # regras que valem para qualquer código, independente de linguagem ou framework
 skills/    # skills reutilizáveis (docs vivas, evidência, briefing visual, split de MR, import de config)
 etc/       # configs auxiliares que não são do Claude Code (lint, statusline)
@@ -16,17 +15,8 @@ CLAUDE.md  # diretrizes gerais de comportamento do agente
 
 Duas formas de trazer isso pra um projeto:
 
-1. **Manual**: copie `agents/`, `rules/`, `skills/` e `CLAUDE.md` para dentro do `.claude/` do projeto alvo.
+1. **Manual**: copie `rules/`, `skills/` e `CLAUDE.md` para dentro do `.claude/` do projeto alvo.
 2. **Via skill**: de dentro do projeto alvo, use a skill `import-claude-config` (deste próprio repo) apontando para `kenzo09/ai`. Como o layout aqui não segue o padrão `.claude/` (as pastas ficam na raiz), rode com `subpath` igual a `.`; veja a seção "Layouts fora do padrão" do `SKILL.md` da própria skill.
-
-## Agents
-
-| Agent | Modelo | Papel |
-|---|---|---|
-| `code-review-planner` | opus | Review focado só em over-engineering (não em correção nem segurança). Não aplica nada: produz um handoff em `docs/handoff/` com os itens verificados e classificados em Simples/Médio/Complexo |
-| `code-review-executor` | sonnet | Aplica um handoff de simplificação ao código, na granularidade pedida, e deixa o handoff atualizado pra próxima execução saber o que já foi feito |
-
-Os dois são complementares e nenhum faz o papel do outro: o planner escreve a lista, o executor executa.
 
 ## Rules
 
@@ -43,6 +33,7 @@ Os dois são complementares e nenhum faz o papel do outro: o planner escreve a l
 | `live-docs` | Skill central de documentação: cria e mantém só a doc que se paga (arquitetura, PRD, ADR), verificada contra o código. Guidelines por tipo em `references/`. Aceita argumento pra focar num tipo: `/live-docs architecture` |
 | `parallel-batches` | Executar um plano já aprovado com o máximo de subagents ao mesmo tempo: mapa de dependências, lotes paralelos, briefs de escopo fechado e convergência por lote. Entra depois do `superpowers:writing-plans` e substitui o loop serial do `subagent-driven-development` |
 | `playwright-skill` | Automação de browser com Playwright: detecta o dev server, escreve o script e roda (screenshot, formulário, login, responsividade, links) |
+| `prune-tests` | Revisar a suíte de testes e apagar o que não se paga segundo o `rules/testing.md`: fatia a suíte entre subagents paralelos (na branch atual, sem worktree), agnóstica de stack, converge com build, suíte rápida, gates e suíte completa, e reporta saldo, riscos e lacunas. Briefing dos revisores em `assets/`, critério de corte e descoberta da suíte em `references/` |
 | `split-merges` | Quebrar uma branch (ou branches irmãs de um ticket) grande demais em MRs pequenos e independentes: mapeia dependências, ordena os cortes e gera o handoff em `docs/handoff/` que outro agente executa. Template em `assets/` |
 | `test-evidence` | Capturar evidência visual (Playwright, Swagger, Postman, DevTools, curl) antes de declarar uma entrega pronta, com redação de dados sensíveis |
 | `visual-briefing` | Explicar um módulo, feature, branch ou sistema (qualquer linguagem ou arquitetura) numa página HTML visual, com lente Negócio/Técnico. Artifact no Claude Code, `.html` nos outros harnesses. Template em `assets/` |
